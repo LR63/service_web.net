@@ -119,11 +119,12 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
         await context.SaveChangesAsync();
 
         Progression? uprog = await context.Progressions.FirstOrDefaultAsync(p => id == p.UserId);
-        
+
         if (null != uprog)
+        {
             context.Progressions.Remove(uprog);
-        context.Users.Remove(u);
-        await context.SaveChangesAsync();
+            await context.SaveChangesAsync();
+        }
         return Ok(true);
     }
 
