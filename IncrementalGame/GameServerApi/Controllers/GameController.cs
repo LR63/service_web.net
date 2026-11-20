@@ -21,11 +21,6 @@ public class GameController(BDDContext context) : ControllerBase
     [HttpGet("Progression/{userId:int}")]
     public async Task<ActionResult> GetProgression(int userId)
     {
-        if (null == await context.Users.FindAsync(userId))
-        {
-            return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
-        }
-
         var p = await context.Progressions.FirstOrDefaultAsync(p=>p.UserId.Equals(userId));
         if (null == p)
         {
