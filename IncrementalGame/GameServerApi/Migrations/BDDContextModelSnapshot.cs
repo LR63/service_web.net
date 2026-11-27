@@ -14,12 +14,56 @@ partial class BDDContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261120152435_AjoutProgression";
+    public override string LastMigrationId => "20261127132348_AjoutItemEtInventory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+
+        modelBuilder.Entity("GameServerApi.Models.InventoryEntry", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ItemId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("InventoryEntries");
+            });
+
+        modelBuilder.Entity("GameServerApi.Models.Item", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ClickValue")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("MaxQuantity")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Price")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("Items");
+            });
 
         modelBuilder.Entity("GameServerApi.Models.Progression", b =>
             {
@@ -34,6 +78,9 @@ partial class BDDContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("Multiplier")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("TotalClickValue")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("UserId")

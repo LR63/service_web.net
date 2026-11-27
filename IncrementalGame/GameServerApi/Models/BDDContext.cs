@@ -11,4 +11,6 @@ public class BDDContext(DbContextOptions<BDDContext> options) : DbContext(option
 
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<Progression> Progressions { get; set; } = null!;
+    public DbSet<InventoryEntry> InventoryEntries { get; set; } = null!;
+    public DbSet<Item> Items { get; set; } = null!;
 }
