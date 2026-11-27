@@ -486,5 +486,6 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+BDD.db
 BDD.db-shm
 BDD.db-wal
