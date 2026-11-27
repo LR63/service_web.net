@@ -77,7 +77,7 @@ public class GameController(BDDContext context) : ControllerBase
 
         p.Count += p.Multiplier;
         await context.SaveChangesAsync();
-        return Ok(new ClickResponse(p.Count,p.Multiplier));
+        return Ok(new ClickResponse(p.Count,p.Multiplier, p.TotalClickValue));
     }
 
     // GET /api/Game/ResetCost/{userId}
