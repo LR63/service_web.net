@@ -107,6 +107,7 @@ public class GameController(BDDContext context) : ControllerBase
             userProgression.BestScore = Math.Max(userProgression.BestScore, userProgression.Count);
             userProgression.Count = 0;
             userProgression.Multiplier += 1;
+            userProgression.TotalClickValue = 0;
             List<InventoryEntry> inventaire = await context.InventoryEntries.Where(i => i.UserId == id).ToListAsync();
             foreach (var item in inventaire)
             {
