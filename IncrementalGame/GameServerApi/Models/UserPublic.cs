@@ -1,5 +1,5 @@
 namespace GameServerApi.Models;
-public record UserPublic(User? User)
+public record UserPublic(User User)
 {
     public int Id { get; } = User.Id;
     public string Pseudo { get; } = User.Username;
