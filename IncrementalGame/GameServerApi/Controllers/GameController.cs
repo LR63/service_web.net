@@ -84,7 +84,7 @@ public class GameController(BDDContext context) : ControllerBase
     [HttpGet("ResetCost/{id:int}")]
     public async Task<ActionResult<ResetCostResponse>> GetRestCost(int id)
     {
-        var userProgression = await context.Progressions.FindAsync(id);
+        var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(id));
         if (null == userProgression)
         {
             return BadRequest(new ErrorResponse("User has no progression", "NO_PROGRESSION"));
@@ -96,7 +96,7 @@ public class GameController(BDDContext context) : ControllerBase
     [HttpPost("Reset/{id:int}")]
     public async Task<ActionResult<Progression>> Reset(int id)
     {
-        var userProgression = await context.Progressions.FindAsync(id);
+        var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(id));
         if (null == userProgression)
         {
             return BadRequest(new ErrorResponse("User has no progression", "NO_PROGRESSION"));
