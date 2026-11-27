@@ -75,7 +75,7 @@ public class GameController(BDDContext context) : ControllerBase
             return BadRequest(new ErrorResponse("No progression", "NO_PROGRESSION"));
         }
 
-        p.Count += p.Multiplier;
+        p.Count += (1 + p.TotalClickValue) * p.Multiplier;
         await context.SaveChangesAsync();
         return Ok(new ClickResponse(p.Count,p.Multiplier, p.TotalClickValue));
     }
