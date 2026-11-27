@@ -101,7 +101,7 @@ public class GameController(BDDContext context) : ControllerBase
         {
             return BadRequest(new ErrorResponse("User has no progression", "NO_PROGRESSION"));
         }
-        int resetCost = CalculateResetCost(userProgression.Multiplier);
+        var resetCost = CalculateResetCost(userProgression.Multiplier);
         if (userProgression.Count >= resetCost)
         {
             userProgression.BestScore = Math.Max(userProgression.BestScore, userProgression.Count);
