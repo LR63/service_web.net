@@ -110,7 +110,7 @@ public class GameController(BDDContext context) : ControllerBase
             List<InventoryEntry> inventaire = await context.InventoryEntries.Where(i => i.UserId == id).ToListAsync();
             foreach (var item in inventaire)
             {
-                context.Inventories.Remove(item);
+                context.InventoryEntries.Remove(item);
                 await context.SaveChangesAsync();
             }
             await context.SaveChangesAsync();
