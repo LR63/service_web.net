@@ -12,13 +12,13 @@ builder.Services.AddCors(options =>
 });
 
 // Add services to the container.
-
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<BDDContext>();
 builder.Services.AddScoped<PasswordHasher<User>>();
+builder.Services.AddHttpClient();
 var app = builder.Build();
 
 app.UseCors("AllowSpecificOrigin");
