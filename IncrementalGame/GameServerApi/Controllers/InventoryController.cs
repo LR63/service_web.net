@@ -37,8 +37,8 @@ namespace GameServerApi.Controllers
                 return BadRequest(new ErrorResponse("Ptdrrr, t'es trop pauvre", "NOT_ENOUGH_MONEY"));
             }
 
-            InventoryEntry inv_i = await context.InventoryEntries.FirstOrDefaultAsync(inv_i => inv_i.UserId.Equals(userId) && inv_i.ItemId.Equals(itemId));
-            if (inv_i.Quantity + 1 > i.MaxQuantity)
+            var inv_i = await context.InventoryEntries.FirstOrDefaultAsync(inv_i => inv_i.UserId.Equals(userId) && inv_i.ItemId.Equals(itemId));
+            if (inv_i != null && inv_i.Quantity + 1 > i.MaxQuantity)
             {
                 return BadRequest(new ErrorResponse("Inventory full", "INVENTORY_FULL"));
             }
