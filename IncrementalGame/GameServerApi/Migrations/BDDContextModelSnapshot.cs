@@ -14,7 +14,7 @@ partial class BDDContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261120152435_AjoutProgression";
+    public override string LastMigrationId => "20261127125248_AddTotalClickValue";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -34,6 +34,9 @@ partial class BDDContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("Multiplier")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("TotalClickValue")
                     .HasColumnType("INTEGER");
 
                 b.Property<int>("UserId")
