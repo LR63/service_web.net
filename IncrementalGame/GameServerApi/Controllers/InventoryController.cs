@@ -1,8 +1,5 @@
-using System.Net;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using GameServerApi.Models;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameServerApi.Controllers;
@@ -81,7 +78,7 @@ public class InventoryController : ControllerBase
         {
             response.EnsureSuccessStatusCode();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return BadRequest(new ErrorResponse("Seed failed","SEED_FAILED"));
         }
