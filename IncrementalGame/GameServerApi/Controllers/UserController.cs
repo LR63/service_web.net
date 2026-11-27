@@ -119,7 +119,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
         await context.SaveChangesAsync();
 
         Progression? uprog = await context.Progressions.FirstOrDefaultAsync(p => id == p.UserId);
-        Inventory? uinv = await context.Inventories.FirstOrDefaultAsync(p => id == p.UserId);
+        InventoryEntry? uinv = await context.InventoryEntries.FirstOrDefaultAsync(p => id == p.UserId);
 
         if (null != uprog)
         {
@@ -129,7 +129,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
 
         if (null != uinv)
         {
-            context.Inventories.Remove(uinv);
+            context.InventoryEntries.Remove(uinv);
             await context.SaveChangesAsync();
         }
 
