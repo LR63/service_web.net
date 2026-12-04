@@ -14,7 +14,7 @@ partial class BDDContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127132348_AjoutItemEtInventory";
+    public override string LastMigrationId => "20261204135916_AjoutJWT";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -33,7 +33,7 @@ partial class BDDContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Quantity")
                     .HasColumnType("INTEGER");
 
-                b.Property<int>("UserId")
+                b.Property<int?>("UserId")
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
@@ -83,7 +83,7 @@ partial class BDDContextModelSnapshot : ModelSnapshot
                 b.Property<int>("TotalClickValue")
                     .HasColumnType("INTEGER");
 
-                b.Property<int>("UserId")
+                b.Property<int?>("UserId")
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
