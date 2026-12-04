@@ -12,10 +12,10 @@ namespace GameServerApi.Controllers;
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class UserController(BDDContext context, PasswordHasher<User> hasher) : ControllerBase
+public class UserController(BDDContext context, PasswordHasher<User> hasher, JwtService jwtService) : ControllerBase
 {
 
-    private readonly JwtService _jwtService;
+    private readonly JwtService _jwtService = jwtService;
 
     // GET /api/User/{id}
     [Authorize]
