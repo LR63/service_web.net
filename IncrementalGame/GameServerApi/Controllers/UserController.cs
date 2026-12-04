@@ -11,6 +11,8 @@ namespace GameServerApi.Controllers;
 public class UserController(BDDContext context, PasswordHasher<User> hasher) : ControllerBase
 {
 
+    private readonly JwtService _jwtService;
+
     // GET /api/User/{id}
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserPublic>> GetUser(int id)
