@@ -1,5 +1,6 @@
 using Scalar.AspNetCore;
 using GameServerApi.Models;
+using GameServerApi.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -42,6 +43,8 @@ builder.Services
             RoleClaimType = ClaimTypes.Role // Dans quel claim est stocké le role
         };
     });
+
+builder.Services.AddScoped<JwtService>();
 
 var app = builder.Build();
 
