@@ -1,3 +1,4 @@
+using GameServerApi.Models.DTO;
 using System.ComponentModel.DataAnnotations;
 
 namespace GameServerApi.Models;

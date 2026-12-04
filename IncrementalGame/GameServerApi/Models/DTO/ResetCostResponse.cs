@@ -1,4 +1,4 @@
-﻿namespace GameServerApi.Models
+﻿namespace GameServerApi.Models.DTO
 {
     public record ResetCostResponse(int Cost)
     {

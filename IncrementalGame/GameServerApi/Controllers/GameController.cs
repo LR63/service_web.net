@@ -4,6 +4,7 @@ using GameServerApi.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using GameServerApi.Models.DTO;
 
 namespace GameServerApi.Controllers;
 

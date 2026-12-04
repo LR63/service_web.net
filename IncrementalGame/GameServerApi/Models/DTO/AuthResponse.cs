@@ -1,3 +1,3 @@
 ﻿using System;
-using GameServerApi.Models;
+using GameServerApi.Models.DTO;
 public record AuthResponse(string Token, UserPublic User);

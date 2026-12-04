@@ -1,4 +1,4 @@
-﻿namespace GameServerApi.Models
+﻿namespace GameServerApi.Models.DTO
 {
     public record ErrorResponse(string Message, string Code)
     {

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SQLitePCL;
 using Microsoft.AspNetCore.Authorization;
+using GameServerApi.Models.DTO;
 
 namespace GameServerApi.Controllers;
 

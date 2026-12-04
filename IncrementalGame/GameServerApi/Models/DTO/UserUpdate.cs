@@ -1,4 +1,5 @@
-namespace GameServerApi.Models;
+namespace GameServerApi.Models.DTO;
+
 using System.ComponentModel.DataAnnotations;
 
 public record UserUpdate(string Username, string? Password, UserRole Role)
