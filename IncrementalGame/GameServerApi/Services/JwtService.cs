@@ -11,7 +11,8 @@ public class JwtService
     private readonly string _jwtKey;
     public JwtService(IConfiguration configuration)
     {
-        _jwtKey = configuration["JWTKey"];
+        _jwtKey = configuration["JWTKey"]
+            ?? throw new InvalidOperationException("JWTKey is not configured");
     }
 
     public string GenerateToken(User user)
