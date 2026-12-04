@@ -43,7 +43,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     {
         var userfound = await context.Users.FirstOrDefaultAsync(u => upass.Username.Equals(u.Username));
 
-        if (null == userfound)
+        if(null == userfound) 
         {
             User user = new(upass.Username);
 
@@ -54,7 +54,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
 
             try
             {
-                await context.SaveChangesAsync();
+                await context.SaveChangesAsync(); 
             }
             catch (Exception e)
             {
@@ -62,8 +62,10 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
                 return BadRequest(new ErrorResponse("Échec lors de l'inscription", "REGISTRATION_FAILED"));
             }
 
-            return Ok(new UserPublic(user));
+            string token = _jwtService.GenerateToken(user);
+            return Ok(new AuthResponse(token, new UserPublic(user)));
         }
+
         return BadRequest(new ErrorResponse("Nom d'utilisateur déjà pris", "USERNAME_EXISTS"));
     }
 
@@ -79,7 +81,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
             var result = hasher.VerifyHashedPassword(user, user.Password, upass.Password);
             if (result != PasswordVerificationResult.Failed)
             {
-                return Ok(new UserPublic(user));
+                string token = _jwtService.GenerateToken(user);
+                return Ok(new AuthResponse(token, new UserPublic(user)));
             }
             return StatusCode(401, new ErrorResponse("Incorrect password", "INVALID_PASSWORD"));
         }
