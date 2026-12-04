@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using GameServerApi.Models;
+using GameServerApi.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SQLitePCL;
@@ -13,6 +14,8 @@ namespace GameServerApi.Controllers;
 [ApiController]
 public class UserController(BDDContext context, PasswordHasher<User> hasher) : ControllerBase
 {
+
+    private readonly JwtService _jwtService;
 
     // GET /api/User/{id}
     [Authorize]
