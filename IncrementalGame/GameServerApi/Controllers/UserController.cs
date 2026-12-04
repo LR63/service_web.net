@@ -74,7 +74,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
             var result = hasher.VerifyHashedPassword(user, user.Password, upass.Password);
             if (result != PasswordVerificationResult.Failed)
             {
-                return Ok(new UserPublic(user));
+                string token = _jwtService.GenerateToken(user);
+                return Ok(new AuthResponse(token, new UserPublic(user)));
             }
             return StatusCode(401, new ErrorResponse("Incorrect password", "INVALID_PASSWORD"));
         }
