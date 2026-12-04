@@ -93,7 +93,7 @@ public class InventoryController : ControllerBase
     public async Task<ActionResult> Seed()
     {
         // Get items.json
-        var response = await _httpClient.PostAsync("front4/items.json", null);
+        var response = await _httpClient.GetAsync("front4/items.json");
         try
         {
             response.EnsureSuccessStatusCode();
