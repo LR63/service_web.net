@@ -1,9 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
 using GameServerApi.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace GameServerApi.Controllers;
 
+[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class InventoryController : ControllerBase
@@ -17,11 +20,28 @@ public class InventoryController : ControllerBase
         
         _httpClient.BaseAddress = new Uri("https://csharp.nouvet.fr/");
     }
-    
-    // POST /api/Inventory/Buy/{userId}/{itemId}
-    [HttpPost("Buy/{userId:int}/{itemId:int}")]
-    public async Task<ActionResult<List<InventoryEntry>>> Buy(int userId, int itemId)
+
+    private int? GetUserId()
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+        {
+            return null;
+        }
+        return userId;
+    }
+
+
+    // POST /api/Inventory/Buy/{itemId}
+    [Authorize]
+    [HttpPost("Buy/{itemId:int}")]
+    public async Task<ActionResult<List<InventoryEntry>>> Buy(int itemId)
+    {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
         var u = await _context.Users.FindAsync(userId);
         if (u == null)
         {
@@ -68,12 +88,12 @@ public class InventoryController : ControllerBase
 
         return Ok(await _context.InventoryEntries.Where(inv => inv.UserId.Equals(userId)).ToListAsync());
     }
-    
-    [HttpGet("Seed")]
+    [Authorize(Roles = "Admin")]
+    [HttpPost("Seed")]
     public async Task<ActionResult> Seed()
     {
         // Get items.json
-        var response = await _httpClient.GetAsync("front4/items.json");
+        var response = await _httpClient.PostAsync("front4/items.json", null);
         try
         {
             response.EnsureSuccessStatusCode();
@@ -102,6 +122,7 @@ public class InventoryController : ControllerBase
     }
 
     // GET /api/Inventory/Items
+    [AllowAnonymous]
     [HttpGet("Items")]
     public async Task<ActionResult> GetItems()
     {
@@ -114,10 +135,16 @@ public class InventoryController : ControllerBase
         return Ok(items);
     }
 
-    // GET /api/Inventory/UserInventory/{userId}
-    [HttpGet("UserInventory/{userId:int}")]
-    public async Task<ActionResult> GetInventory(int userId)
+    // GET /api/Inventory/UserInventory
+    [Authorize]
+    [HttpGet("UserInventory")]
+    public async Task<ActionResult> GetInventory()
     {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
         if (null == await _context.Users.FindAsync(userId))
         {
             return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));

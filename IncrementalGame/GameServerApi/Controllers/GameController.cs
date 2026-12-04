@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using GameServerApi.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GameServerApi.Controllers;
 
+[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class GameController(BDDContext context) : ControllerBase
@@ -17,10 +20,26 @@ public class GameController(BDDContext context) : ControllerBase
         return (int)Math.Floor(cost);
     }
 
-    // GET /api/Game/Progression/{userId}
-    [HttpGet("Progression/{userId:int}")]
-    public async Task<ActionResult> GetProgression(int userId)
+    private int? GetUserId()
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+        {
+            return null;
+        }
+        return userId;
+    }
+
+    // GET /api/Game/Progression
+    [Authorize]
+    [HttpGet("Progression")]
+    public async Task<ActionResult> GetProgression()
+    {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
         var p = await context.Progressions.FirstOrDefaultAsync(p=>p.UserId.Equals(userId));
         if (null == p)
         {
@@ -29,11 +48,17 @@ public class GameController(BDDContext context) : ControllerBase
 
         return Ok(p);
     }
-    
-    // GET /api/Game/Initialize/{userId}
-    [HttpGet("Initialize/{userId:int}")]
-    public async Task<ActionResult> Initialize(int userId)
+
+    // GET /api/Game/Initialize
+    [Authorize]
+    [HttpGet("Initialize")]
+    public async Task<ActionResult> Initialize()
     {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
         if (null == await context.Users.FindAsync(userId))
         {
             return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
@@ -59,11 +84,17 @@ public class GameController(BDDContext context) : ControllerBase
 
         return Ok(p);
     }
-    
-    // GET /api/Game/Click/{userId}
-    [HttpGet("Click/{userId:int}")]
-    public async Task<ActionResult> Click(int userId)
+
+    // GET /api/Game/Click
+    [Authorize]
+    [HttpGet("Click")]
+    public async Task<ActionResult> Click()
     {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
         if (null == await context.Users.FindAsync(userId))
         {
             return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
@@ -80,11 +111,17 @@ public class GameController(BDDContext context) : ControllerBase
         return Ok(new ClickResponse(p.Count,p.Multiplier, p.TotalClickValue));
     }
 
-    // GET /api/Game/ResetCost/{userId}
-    [HttpGet("ResetCost/{id:int}")]
-    public async Task<ActionResult<ResetCostResponse>> GetRestCost(int id)
+    // GET /api/Game/ResetCost
+    [Authorize]
+    [HttpGet("ResetCost")]
+    public async Task<ActionResult<ResetCostResponse>> GetRestCost()
     {
-        var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(id));
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
+        var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
         {
             return BadRequest(new ErrorResponse("User has no progression", "NO_PROGRESSION"));
@@ -92,11 +129,17 @@ public class GameController(BDDContext context) : ControllerBase
         return Ok(new ResetCostResponse(CalculateResetCost(userProgression.Multiplier)));
     }
 
-    // POST /api/Game/Reset/{userId}
-    [HttpPost("Reset/{id:int}")]
-    public async Task<ActionResult<Progression>> Reset(int id)
+    // POST /api/Game/Reset
+    [Authorize]
+    [HttpPost("Reset")]
+    public async Task<ActionResult<Progression>> Reset()
     {
-        var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(id));
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+        }
+        var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
         {
             return BadRequest(new ErrorResponse("User has no progression", "NO_PROGRESSION"));
@@ -108,7 +151,7 @@ public class GameController(BDDContext context) : ControllerBase
             userProgression.Count = 0;
             userProgression.Multiplier += 1;
             userProgression.TotalClickValue = 0;
-            List<InventoryEntry> inventaire = await context.InventoryEntries.Where(i => i.UserId == id).ToListAsync();
+            List<InventoryEntry> inventaire = await context.InventoryEntries.Where(i => i.UserId == userId).ToListAsync();
             foreach (var item in inventaire)
             {
                 context.InventoryEntries.Remove(item);
@@ -124,6 +167,7 @@ public class GameController(BDDContext context) : ControllerBase
     }
 
     // GET /api/Game/BestScore
+    [Authorize]
     [HttpGet("BestScore")]
     public async Task<ActionResult<BestScoreResponse>> GetBestScore()
     {

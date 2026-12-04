@@ -5,8 +5,11 @@ using GameServerApi.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SQLitePCL;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GameServerApi.Controllers;
+
+[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class UserController(BDDContext context, PasswordHasher<User> hasher) : ControllerBase
@@ -15,6 +18,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     private readonly JwtService _jwtService;
 
     // GET /api/User/{id}
+    [Authorize]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserPublic>> GetUser(int id)
     {
@@ -28,6 +32,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // GET /api/User/All
+    [Authorize]
     [HttpGet("All")]
     public async Task<ActionResult<List<UserPublic>>> GetAll()
     {
@@ -35,9 +40,10 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // POST /api/User/Register
+    [AllowAnonymous]
     [HttpPost("Register")]
     public async Task<ActionResult<UserPublic>> Register(UserPass upass)
-    {   
+    {
         var userfound = await context.Users.FirstOrDefaultAsync(u => upass.Username.Equals(u.Username));
 
         if(null == userfound) 
@@ -67,6 +73,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // POST /api/User/Login
+    [AllowAnonymous]
     [HttpPost("Login")]
     public async Task<ActionResult<UserPublic>> Login(UserPass upass)
     {
@@ -86,6 +93,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // PUT /api/User/{id}
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<UserPublic>> Update(int id, UserUpdate update)
     {
@@ -98,7 +106,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
 
             if (!string.IsNullOrWhiteSpace(update.Password))
                 u.Password = hasher.HashPassword(u, update.Password);
-            
+
             try
             {
                 await context.SaveChangesAsync();
@@ -114,6 +122,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // DELETE /api/User/{id}
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<ActionResult<bool>> Delete(int id)
     {
@@ -143,6 +152,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // GET /api/User/AllAdmin
+    [Authorize(Roles = "Admin")]
     [HttpGet("AllAdmin")]
     public async Task<ActionResult<List<UserPublic>>> AllAdmin()
     {
@@ -150,6 +160,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher) : C
     }
 
     // GET /api/User/Search/{name}
+    [Authorize]
     [HttpGet("Search/{name}")]
     public async Task<ActionResult<List<UserPublic>>> Search(string name)
     {
