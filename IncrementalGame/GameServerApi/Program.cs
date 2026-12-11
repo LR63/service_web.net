@@ -24,6 +24,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<BDDContext>();
 builder.Services.AddScoped<PasswordHasher<User>>();
+builder.Services.AddScoped<GameService>();
 builder.Services.AddHttpClient();
 
 builder.Services
