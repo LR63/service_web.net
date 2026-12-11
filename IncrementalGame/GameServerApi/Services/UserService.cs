@@ -9,6 +9,17 @@ namespace GameServerApi.services;
 
 public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtService _jwtService)
 {
+    public async Task<UserPublic> GetUserAsync(int id)
+    {
+            var u = await context.Users.FindAsync(id);
+
+            if (null != u)
+            {
+                return new UserPublic(u);
+            }
+            throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
+    }
+
     public async Task<AuthResponse> RegisterAsync(UserPass userPass)
     {
         var userfound = await context.Users.FirstOrDefaultAsync(u => userPass.Username.Equals(u.Username));
