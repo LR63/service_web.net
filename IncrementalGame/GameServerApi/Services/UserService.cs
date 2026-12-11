@@ -82,4 +82,31 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
         }
         throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
     }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        User? u = await context.Users.FindAsync(id);
+        if (null == u)
+            throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
+
+        context.Users.Remove(u);
+        await context.SaveChangesAsync();
+
+        Progression? uprog = await context.Progressions.FirstOrDefaultAsync(p => id == p.UserId);
+        InventoryEntry? uinv = await context.InventoryEntries.FirstOrDefaultAsync(p => id == p.UserId);
+
+        if (null != uprog)
+        {
+            context.Progressions.Remove(uprog);
+            await context.SaveChangesAsync();
+        }
+
+        if (null != uinv)
+        {
+            context.InventoryEntries.Remove(uinv);
+            await context.SaveChangesAsync();
+        }
+
+        return true;
+    }
 }
