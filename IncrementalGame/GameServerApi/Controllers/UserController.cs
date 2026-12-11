@@ -164,6 +164,6 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpGet("Search/{name}")]
     public async Task<ActionResult<List<UserPublic>>> Search(string name)
     {
-        return Ok(await context.Users.Where(u => u.Username.Contains(name)).Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(await _userService.SearchAsync(name));
     }
 }
