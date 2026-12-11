@@ -115,7 +115,7 @@ public class InventoryService
         return items;
     }
 
-    public async Task<ActionResult> GetInventoryAsync(int userId)
+    public async Task<List<InventoryEntry>> GetInventoryAsync(int userId)
     {
         if (userId == null)
         {
