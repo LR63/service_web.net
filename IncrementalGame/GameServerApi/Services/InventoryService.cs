@@ -115,4 +115,24 @@ public class InventoryService
         return items;
     }
 
+    public async Task<ActionResult> GetInventory()
+    {
+        var userId = GetUserId();
+        if (userId == null)
+        {
+            throw new GameException("Unauthorized", "UNAUTHORIZED", StatusCodes.Status401Unauthorized);
+        }
+        if (null == await _context.Users.FindAsync(userId))
+        {
+            throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
+        }
+
+        var p = await _context.InventoryEntries.Where(p => p.UserId == userId).ToListAsync();
+        if (null == p)
+        {
+            throw new GameException("No inventory found", "NO_INVENTORY", StatusCodes.Status404NotFound);
+        }
+
+        return p;
+    }
 }
