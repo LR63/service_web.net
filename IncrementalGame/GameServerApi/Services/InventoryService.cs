@@ -73,5 +73,35 @@ public class InventoryService
         return await _context.InventoryEntries.Where(inv => inv.UserId.Equals(userId)).ToListAsync();
     }
 
+    public async Task<bool> SeedAsync()
+    {
+        // Get items.json
+        var response = await _httpClient.GetAsync("front4/items.json");
+        try
+        {
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception)
+        {
+            throw new GameException("Seed failed", "SEED_FAILED", StatusCodes.Status400BadRequest);
+        }
+        var list = await response.Content.ReadFromJsonAsync<List<Item>>();
+        if (list == null) throw new GameException("Seed failed", "SEED_FAILED", StatusCodes.Status400BadRequest);
+
+        // Empty Items and InventoryEntries
+        await _context.InventoryEntries.ExecuteDeleteAsync();
+        await _context.Items.ExecuteDeleteAsync();
+
+        foreach (var p in _context.Progressions)
+        {
+            p.TotalClickValue = 0;
+        }
+
+        await _context.AddRangeAsync(list);
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
 
 }
