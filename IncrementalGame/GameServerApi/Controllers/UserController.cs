@@ -57,28 +57,8 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<ActionResult<UserPublic>> Update(int id, UserUpdate update)
     {
-        User? u = await context.Users.FindAsync(id);
-
-        if (null != u)
-        {
-            u.Username = update.Username;
-            u.Role = update.Role;
-
-            if (!string.IsNullOrWhiteSpace(update.Password))
-                u.Password = hasher.HashPassword(u, update.Password);
-
-            try
-            {
-                await context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return StatusCode(409, new ErrorResponse("Concurrency error", "CONCURRENCY_ERROR"));
-            }
-
-            return Ok(new UserPublic(u));
-        }
-        return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+        var user = await _userService.UpdateAsync(id, update);
+        return Ok(user);
     }
 
     // DELETE /api/User/{id}
