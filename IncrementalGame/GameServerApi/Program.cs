@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
+using GameServerApi.services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +46,7 @@ builder.Services
     });
 
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 
