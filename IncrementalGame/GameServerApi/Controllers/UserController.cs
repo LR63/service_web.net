@@ -156,7 +156,7 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpGet("AllAdmin")]
     public async Task<ActionResult<List<UserPublic>>> AllAdmin()
     {
-        return Ok(await context.Users.Where(u => UserRole.Admin == u.Role).Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(await _userService.AllAdminAsync());
     }
 
     // GET /api/User/Search/{name}
