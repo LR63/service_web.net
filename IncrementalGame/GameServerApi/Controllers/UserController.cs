@@ -66,29 +66,8 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<ActionResult<bool>> Delete(int id)
     {
-        User? u = await context.Users.FindAsync(id);
-        if (null == u)
-            return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
-
-        context.Users.Remove(u);
-        await context.SaveChangesAsync();
-
-        Progression? uprog = await context.Progressions.FirstOrDefaultAsync(p => id == p.UserId);
-        InventoryEntry? uinv = await context.InventoryEntries.FirstOrDefaultAsync(p => id == p.UserId);
-
-        if (null != uprog)
-        {
-            context.Progressions.Remove(uprog);
-            await context.SaveChangesAsync();
-        }
-
-        if (null != uinv)
-        {
-            context.InventoryEntries.Remove(uinv);
-            await context.SaveChangesAsync();
-        }
-
-        return Ok(true);
+        bool res = await _userService.DeleteAsync(id);
+        return Ok(res);
     }
 
     // GET /api/User/AllAdmin
