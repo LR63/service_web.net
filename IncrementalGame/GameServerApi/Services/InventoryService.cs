@@ -1,11 +1,12 @@
 ﻿namespace GameServerApi.Services;
 
+using System.Security.Claims;
+using GameServerApi.Exceptions;
 using GameServerApi.Models;
 using GameServerApi.Models.DTO;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 public class InventoryService
 {
@@ -20,37 +21,38 @@ public class InventoryService
 
     public async Task<List<InventoryEntry>> BuyItemAsync(int userId, int itemId)
     {
+
         if (userId == null)
         {
-            return Unauthorized(new ErrorResponse("Unauthorized", "UNAUTHORIZED"));
+            throw new GameException("Unauthorized", "UNAUTHORIZED", StatusCodes.Status401Unauthorized);
         }
         var u = await _context.Users.FindAsync(userId);
         if (u == null)
         {
-            return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+            throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
         }
 
         var i = await _context.Items.FindAsync(itemId);
         if (i == null)
         {
-            return NotFound(new ErrorResponse("Item not found", "ITEM_NOT_FOUND"));
+            throw new GameException("Item not found", "ITEM_NOT_FOUND", StatusCodes.Status404NotFound);
         }
 
         var p = await _context.Progressions.FirstOrDefaultAsync(p => p.UserId == userId);
         if (p == null)
         {
-            return BadRequest(new ErrorResponse("No Progression", "NO_PROGRESSION"));
+            throw new GameException("No Progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
 
         if (p.Count < i.Price)
         {
-            return BadRequest(new ErrorResponse("Ptdrrr, t'es trop pauvre", "NOT_ENOUGH_MONEY"));
+            throw new GameException("Ptdrrr, t'es trop pauvre", "NOT_ENOUGH_MONEY", StatusCodes.Status400BadRequest);
         }
 
         var inv_i = await _context.InventoryEntries.FirstOrDefaultAsync(inv_i => inv_i.UserId.Equals(userId) && inv_i.ItemId.Equals(itemId));
         if (inv_i != null && inv_i.Quantity + 1 > i.MaxQuantity)
         {
-            return BadRequest(new ErrorResponse("Inventory full", "INVENTORY_FULL"));
+            throw new GameException("Inventory full", "INVENTORY_FULL", StatusCodes.Status400BadRequest);
         }
 
         if (inv_i == null)
@@ -68,6 +70,8 @@ public class InventoryService
 
         await _context.SaveChangesAsync();
 
-        return Ok(await _context.InventoryEntries.Where(inv => inv.UserId.Equals(userId)).ToListAsync());
+        return await _context.InventoryEntries.Where(inv => inv.UserId.Equals(userId)).ToListAsync();
     }
+
+
 }
