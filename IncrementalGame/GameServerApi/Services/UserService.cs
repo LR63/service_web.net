@@ -1,10 +1,42 @@
 using Microsoft.AspNetCore.Identity;
 using GameServerApi.Models;
 using GameServerApi.Services;
+using GameServerApi.Models.DTO;
+using GameServerApi.Exceptions;
+using Microsoft.EntityFrameworkCore;
 
 namespace GameServerApi.services;
 
 public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtService _jwtService)
 {
-    
+    public async Task<AuthResponse> RegisterAsync(UserPass userPass)
+    {
+        var userfound = await context.Users.FirstOrDefaultAsync(u => userPass.Username.Equals(u.Username));
+
+        if(null == userfound) 
+        {
+            User user = new(userPass.Username);
+
+            if (!await context.Users.Where(u => UserRole.Admin == u.Role).AnyAsync())
+                user.Role = UserRole.Admin;
+            user.Password = hasher.HashPassword(user, userPass.Password);
+            context.Users.Add(user);
+
+            try
+            {
+                await context.SaveChangesAsync(); 
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+                throw new GameException("Échec lors de l'inscription", "REGISTRATION_FAILED", StatusCodes.Status404NotFound);
+            }
+
+            string token = _jwtService.GenerateToken(user);
+            return new AuthResponse(token, new UserPublic(user));
+        }
+
+        throw new GameException("Nom d'utilisateur déjà pris", "USERNAME_EXISTS", StatusCodes.Status404NotFound);
+
+    }
 }
