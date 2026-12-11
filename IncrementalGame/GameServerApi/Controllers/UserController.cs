@@ -48,19 +48,8 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpPost("Login")]
     public async Task<ActionResult<UserPublic>> Login(UserPass upass)
     {
-        User? user = await context.Users.FirstOrDefaultAsync(x => x.Username.Equals(upass.Username));
-
-        if (null != user)
-        {
-            var result = hasher.VerifyHashedPassword(user, user.Password, upass.Password);
-            if (result != PasswordVerificationResult.Failed)
-            {
-                string token = _jwtService.GenerateToken(user);
-                return Ok(new AuthResponse(token, new UserPublic(user)));
-            }
-            return StatusCode(401, new ErrorResponse("Incorrect password", "INVALID_PASSWORD"));
-        }
-        return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+        var user = await _userService.LoginAsync(upass);
+        return Ok(user);
     }
 
     // PUT /api/User/{id}
