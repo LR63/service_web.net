@@ -36,7 +36,7 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpGet("All")]
     public async Task<ActionResult<List<UserPublic>>> GetAll()
     {
-        return Ok(await context.Users.Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(await _userService.GetAllAsync());
     }
 
     // POST /api/User/Register
