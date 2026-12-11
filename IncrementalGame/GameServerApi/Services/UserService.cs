@@ -109,4 +109,10 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
 
         return true;
     }
+
+    public async Task<List<UserPublic>> AllAdminAsync()
+    {
+        return await context.Users.Where(u => UserRole.Admin == u.Role).Select(u => new UserPublic(u)).ToListAsync();
+    }
+
 }
