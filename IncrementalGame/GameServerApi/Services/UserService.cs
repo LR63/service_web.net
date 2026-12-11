@@ -115,4 +115,8 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
         return await context.Users.Where(u => UserRole.Admin == u.Role).Select(u => new UserPublic(u)).ToListAsync();
     }
 
+    public async Task<List<UserPublic>> SearchAsync(string name)
+    {
+        return await context.Users.Where(u => u.Username.Contains(name)).Select(u => new UserPublic(u)).ToListAsync();
+    }
 }
