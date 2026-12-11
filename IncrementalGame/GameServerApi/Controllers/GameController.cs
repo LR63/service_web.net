@@ -61,7 +61,7 @@ public class GameController(GameService gameService) : ControllerBase
     [HttpGet("ResetCost")]
     public async Task<ActionResult<ResetCostResponse>> GetRestCost()
     {
-        var resetCostResponse = await gameService.GetProgressionAsync(GetUserId());
+        var resetCostResponse = await gameService.GetRestCostAsync(GetUserId());
         return Ok(resetCostResponse);
     }
 

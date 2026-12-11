@@ -67,7 +67,7 @@ public class GameService(BDDContext context)
         return progression;
     }
     
-    public async Task<ResetCostResponse> GetRestCost(int userId)
+    public async Task<ResetCostResponse> GetRestCostAsync(int userId)
     {
         var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
