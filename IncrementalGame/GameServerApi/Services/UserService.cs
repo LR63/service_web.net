@@ -56,4 +56,30 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
         }
         throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
     }
+
+    public async Task<UserPublic> UpdateAsync(int id, UserUpdate update)
+    {
+        User? u = await context.Users.FindAsync(id);
+
+        if (null != u)
+        {
+            u.Username = update.Username;
+            u.Role = update.Role;
+
+            if (!string.IsNullOrWhiteSpace(update.Password))
+                u.Password = hasher.HashPassword(u, update.Password);
+
+            try
+            {
+                await context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new GameException("Concurrency error", "CONCURRENCY_ERROR", StatusCodes.Status409Conflict);
+            }
+
+            return new UserPublic(u);
+        }
+        throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
+    }
 }
