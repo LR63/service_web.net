@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using GameServerApi.services;
+using GameServerApi.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<BDDContext>();
 builder.Services.AddScoped<PasswordHasher<User>>();
+builder.Services.AddScoped<GameService>();
 builder.Services.AddHttpClient();
 
 builder.Services
@@ -47,10 +49,13 @@ builder.Services
 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<InventoryService>();
 
 var app = builder.Build();
 
 app.UseCors("AllowSpecificOrigin");
+
+app.UseMiddleware<ErrorHandlingMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
