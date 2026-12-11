@@ -21,11 +21,7 @@ public class InventoryService
 
     public async Task<List<InventoryEntry>> BuyItemAsync(int userId, int itemId)
     {
-
-        if (userId == null)
-        {
-            throw new GameException("Unauthorized", "UNAUTHORIZED", StatusCodes.Status401Unauthorized);
-        }
+        await using var transaction = await _context.Database.BeginTransactionAsync();
         var u = await _context.Users.FindAsync(userId);
         if (u == null)
         {
@@ -69,6 +65,7 @@ public class InventoryService
         p.TotalClickValue += i.ClickValue;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return await _context.InventoryEntries.Where(inv => inv.UserId.Equals(userId)).ToListAsync();
     }
@@ -117,10 +114,6 @@ public class InventoryService
 
     public async Task<List<InventoryEntry>> GetInventoryAsync(int userId)
     {
-        if (userId == null)
-        {
-            throw new GameException("Unauthorized", "UNAUTHORIZED", StatusCodes.Status401Unauthorized);
-        }
         if (null == await _context.Users.FindAsync(userId))
         {
             throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
