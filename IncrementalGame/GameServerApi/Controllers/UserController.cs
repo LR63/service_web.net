@@ -7,13 +7,14 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SQLitePCL;
 using Microsoft.AspNetCore.Authorization;
 using GameServerApi.Models.DTO;
+using GameServerApi.services;
 
 namespace GameServerApi.Controllers;
 
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class UserController(BDDContext context, PasswordHasher<User> hasher, JwtService _jwtService) : ControllerBase
+public class UserController(UserService _userService) : ControllerBase
 {
 
     // GET /api/User/{id}
@@ -35,7 +36,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpGet("All")]
     public async Task<ActionResult<List<UserPublic>>> GetAll()
     {
-        return Ok(await context.Users.Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(_userService.GetAllAsync());
     }
 
     // POST /api/User/Register
