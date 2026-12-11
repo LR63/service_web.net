@@ -45,6 +45,7 @@ builder.Services
     });
 
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<InventoryService>();
 
 var app = builder.Build();
 
