@@ -7,13 +7,14 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SQLitePCL;
 using Microsoft.AspNetCore.Authorization;
 using GameServerApi.Models.DTO;
+using GameServerApi.services;
 
 namespace GameServerApi.Controllers;
 
 [Authorize]
 [Route("api/[controller]")]
 [ApiController]
-public class UserController(BDDContext context, PasswordHasher<User> hasher, JwtService _jwtService) : ControllerBase
+public class UserController(UserService _userService) : ControllerBase
 {
 
     // GET /api/User/{id}
@@ -21,13 +22,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserPublic>> GetUser(int id)
     {
-        var u = await context.Users.FindAsync(id);
-
-        if (null != u)
-        {
-            return Ok(new UserPublic(u));
-        }
-        return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+        var u = await _userService.GetUserAsync(id);
+        return Ok(u);
     }
 
     // GET /api/User/All
@@ -35,7 +31,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpGet("All")]
     public async Task<ActionResult<List<UserPublic>>> GetAll()
     {
-        return Ok(await context.Users.Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(await _userService.GetAllAsync());
     }
 
     // POST /api/User/Register
@@ -43,32 +39,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpPost("Register")]
     public async Task<ActionResult<UserPublic>> Register(UserPass upass)
     {
-        var userfound = await context.Users.FirstOrDefaultAsync(u => upass.Username.Equals(u.Username));
-
-        if(null == userfound) 
-        {
-            User user = new(upass.Username);
-
-            if (!await context.Users.Where(u => UserRole.Admin == u.Role).AnyAsync())
-                user.Role = UserRole.Admin;
-            user.Password = hasher.HashPassword(user, upass.Password);
-            context.Users.Add(user);
-
-            try
-            {
-                await context.SaveChangesAsync(); 
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-                return BadRequest(new ErrorResponse("Échec lors de l'inscription", "REGISTRATION_FAILED"));
-            }
-
-            string token = _jwtService.GenerateToken(user);
-            return Ok(new AuthResponse(token, new UserPublic(user)));
-        }
-
-        return BadRequest(new ErrorResponse("Nom d'utilisateur déjà pris", "USERNAME_EXISTS"));
+        var user = await _userService.RegisterAsync(upass);
+        return Ok(user); 
     }
 
     // POST /api/User/Login
@@ -76,19 +48,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpPost("Login")]
     public async Task<ActionResult<UserPublic>> Login(UserPass upass)
     {
-        User? user = await context.Users.FirstOrDefaultAsync(x => x.Username.Equals(upass.Username));
-
-        if (null != user)
-        {
-            var result = hasher.VerifyHashedPassword(user, user.Password, upass.Password);
-            if (result != PasswordVerificationResult.Failed)
-            {
-                string token = _jwtService.GenerateToken(user);
-                return Ok(new AuthResponse(token, new UserPublic(user)));
-            }
-            return StatusCode(401, new ErrorResponse("Incorrect password", "INVALID_PASSWORD"));
-        }
-        return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+        var user = await _userService.LoginAsync(upass);
+        return Ok(user);
     }
 
     // PUT /api/User/{id}
@@ -96,28 +57,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpPut("{id:int}")]
     public async Task<ActionResult<UserPublic>> Update(int id, UserUpdate update)
     {
-        User? u = await context.Users.FindAsync(id);
-
-        if (null != u)
-        {
-            u.Username = update.Username;
-            u.Role = update.Role;
-
-            if (!string.IsNullOrWhiteSpace(update.Password))
-                u.Password = hasher.HashPassword(u, update.Password);
-
-            try
-            {
-                await context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return StatusCode(409, new ErrorResponse("Concurrency error", "CONCURRENCY_ERROR"));
-            }
-
-            return Ok(new UserPublic(u));
-        }
-        return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+        var user = await _userService.UpdateAsync(id, update);
+        return Ok(user);
     }
 
     // DELETE /api/User/{id}
@@ -125,29 +66,8 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpDelete("{id:int}")]
     public async Task<ActionResult<bool>> Delete(int id)
     {
-        User? u = await context.Users.FindAsync(id);
-        if (null == u)
-            return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
-
-        context.Users.Remove(u);
-        await context.SaveChangesAsync();
-
-        Progression? uprog = await context.Progressions.FirstOrDefaultAsync(p => id == p.UserId);
-        InventoryEntry? uinv = await context.InventoryEntries.FirstOrDefaultAsync(p => id == p.UserId);
-
-        if (null != uprog)
-        {
-            context.Progressions.Remove(uprog);
-            await context.SaveChangesAsync();
-        }
-
-        if (null != uinv)
-        {
-            context.InventoryEntries.Remove(uinv);
-            await context.SaveChangesAsync();
-        }
-
-        return Ok(true);
+        bool res = await _userService.DeleteAsync(id);
+        return Ok(res);
     }
 
     // GET /api/User/AllAdmin
@@ -155,7 +75,7 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpGet("AllAdmin")]
     public async Task<ActionResult<List<UserPublic>>> AllAdmin()
     {
-        return Ok(await context.Users.Where(u => UserRole.Admin == u.Role).Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(await _userService.AllAdminAsync());
     }
 
     // GET /api/User/Search/{name}
@@ -163,6 +83,6 @@ public class UserController(BDDContext context, PasswordHasher<User> hasher, Jwt
     [HttpGet("Search/{name}")]
     public async Task<ActionResult<List<UserPublic>>> Search(string name)
     {
-        return Ok(await context.Users.Where(u => u.Username.Contains(name)).Select(u => new UserPublic(u)).ToListAsync());
+        return Ok(await _userService.SearchAsync(name));
     }
 }
