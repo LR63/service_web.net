@@ -39,4 +39,21 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
         throw new GameException("Nom d'utilisateur déjà pris", "USERNAME_EXISTS", StatusCodes.Status404NotFound);
 
     }
+
+    public async Task<AuthResponse> LoginAsync(UserPass userPass)
+    {
+        User? user = await context.Users.FirstOrDefaultAsync(x => x.Username.Equals(userPass.Username));
+
+        if (null != user)
+        {
+            var result = hasher.VerifyHashedPassword(user, user.Password, userPass.Password);
+            if (result != PasswordVerificationResult.Failed)
+            {
+                string token = _jwtService.GenerateToken(user);
+                return new AuthResponse(token, new UserPublic(user));
+            }
+            throw new GameException("Incorrect password", "INVALID_PASSWORD", StatusCodes.Status401Unauthorized);
+        }
+        throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
+    }
 }
