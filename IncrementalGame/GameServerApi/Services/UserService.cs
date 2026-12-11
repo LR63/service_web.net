@@ -53,7 +53,7 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
             return new AuthResponse(token, new UserPublic(user));
         }
 
-        throw new GameException("Nom d'utilisateur déjà pris", "USERNAME_EXISTS", StatusCodes.Status404NotFound);
+        throw new GameException("Nom d'utilisateur déjà pris", "USERNAME_EXISTS", StatusCodes.Status400BadRequest);
 
     }
 

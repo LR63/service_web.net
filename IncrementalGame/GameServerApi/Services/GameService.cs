@@ -20,7 +20,7 @@ public class GameService(BDDContext context)
         var p = await context.Progressions.FirstOrDefaultAsync(p=>p.UserId.Equals(userId));
         if (null == p)
         {
-            throw new GameException("No progression", "NO_PROGRESSION", 400);
+            throw new GameException("No progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
 
         return p;
@@ -30,13 +30,13 @@ public class GameService(BDDContext context)
     {
         if (null == await context.Users.FindAsync(userId))
         {
-            throw new GameException("User not found", "USER_NOT_FOUND",404);
+            throw new GameException("User not found", "USER_NOT_FOUND",StatusCodes.Status404NotFound);
         }
         
         var p = await context.Progressions.FirstOrDefaultAsync(p=>p.UserId.Equals(userId));
         if (null != p)
         {
-            throw new GameException("Progression exists", "PROGRESSION_EXISTS", 400);
+            throw new GameException("Progression exists", "PROGRESSION_EXISTS", StatusCodes.Status400BadRequest);
         }
 
         p = new Progression(userId);
@@ -48,7 +48,7 @@ public class GameService(BDDContext context)
         catch (Exception e)
         {
             Console.WriteLine(e.Message);
-            throw new GameException("Échec lors de l'initialisation", "INITIALIZATION_FAILED", 400);
+            throw new GameException("Échec lors de l'initialisation", "INITIALIZATION_FAILED", StatusCodes.Status400BadRequest);
         }
 
         return p;
@@ -59,7 +59,7 @@ public class GameService(BDDContext context)
         var progression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId == userId);
         if (progression == null)
         {
-            throw new GameException("No progression", "NO_PROGRESSION", 400);
+            throw new GameException("No progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
 
         progression.Count += (1 + progression.TotalClickValue) * progression.Multiplier;
@@ -72,7 +72,7 @@ public class GameService(BDDContext context)
         var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
         {
-            throw new GameException("User has no progression", "NO_PROGRESSION",400);
+            throw new GameException("User has no progression", "NO_PROGRESSION",StatusCodes.Status400BadRequest);
         }
         return new ResetCostResponse(GameService.CalculateResetCost(userProgression.Multiplier));
     }
@@ -82,7 +82,7 @@ public class GameService(BDDContext context)
         var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
         {
-            throw new GameException("User has no progression", "NO_PROGRESSION",400);
+            throw new GameException("User has no progression", "NO_PROGRESSION",StatusCodes.Status400BadRequest);
         }
         var resetCost = GameService.CalculateResetCost(userProgression.Multiplier);
         if (userProgression.Count >= resetCost)
@@ -101,7 +101,7 @@ public class GameService(BDDContext context)
         }
         else
         {
-            throw new GameException("Not enough points to reset", "INSUFFICIENT_CLICKS",400);
+            throw new GameException("Not enough points to reset", "INSUFFICIENT_CLICKS",StatusCodes.Status400BadRequest);
         }
         return userProgression;
     }
@@ -110,7 +110,7 @@ public class GameService(BDDContext context)
     {
         if (!await context.Progressions.AnyAsync())
         {
-            throw new GameException("No progressions found", "NO_PROGRESSIONS",404);
+            throw new GameException("No progressions found", "NO_PROGRESSIONS",StatusCodes.Status404NotFound);
         }
         var bestUser = await context.Progressions.OrderByDescending(p => p.BestScore).FirstAsync();
         var bestScore = bestUser.BestScore;
