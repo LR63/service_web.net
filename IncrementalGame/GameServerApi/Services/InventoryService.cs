@@ -104,4 +104,15 @@ public class InventoryService
         return true;
     }
 
+    public async Task<List<Item>> GetItemsAsync()
+    {
+        var items = await _context.Items.ToListAsync();
+        if (items.Count == 0)
+        {
+            throw new GameException("No items", "NO_ITEMS", StatusCodes.Status404NotFound);
+        }
+
+        return items;
+    }
+
 }
