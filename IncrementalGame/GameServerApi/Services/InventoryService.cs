@@ -115,9 +115,8 @@ public class InventoryService
         return items;
     }
 
-    public async Task<ActionResult> GetInventory()
+    public async Task<ActionResult> GetInventoryAsync(int userId)
     {
-        var userId = GetUserId();
         if (userId == null)
         {
             throw new GameException("Unauthorized", "UNAUTHORIZED", StatusCodes.Status401Unauthorized);
