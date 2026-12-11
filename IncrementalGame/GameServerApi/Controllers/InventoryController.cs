@@ -1,5 +1,6 @@
 using GameServerApi.Models;
 using GameServerApi.Models.DTO;
+using GameServerApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,14 +13,10 @@ namespace GameServerApi.Controllers;
 [ApiController]
 public class InventoryController : ControllerBase
 {
-    private readonly BDDContext _context;
-    private readonly HttpClient _httpClient;
-    public InventoryController(BDDContext context, HttpClient client)
+    private readonly InventoryService _inventoryService;
+    public InventoryController(InventoryService inventoryService)
     {
-        this._context = context;
-        _httpClient = client;
-        
-        _httpClient.BaseAddress = new Uri("https://csharp.nouvet.fr/");
+        _inventoryService = inventoryService;
     }
 
     private int? GetUserId()
