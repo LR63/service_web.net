@@ -22,7 +22,7 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserPublic>> GetUser(int id)
     {
-        var u = _userService.GetUserAsync(id);
+        var u = await _userService.GetUserAsync(id);
         return Ok(u);
     }
 
