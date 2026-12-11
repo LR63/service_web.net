@@ -22,13 +22,8 @@ public class UserController(UserService _userService) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UserPublic>> GetUser(int id)
     {
-        var u = await context.Users.FindAsync(id);
-
-        if (null != u)
-        {
-            return Ok(new UserPublic(u));
-        }
-        return NotFound(new ErrorResponse("User not found", "USER_NOT_FOUND"));
+        var u = _userService.GetUserAsync(id);
+        return Ok(u);
     }
 
     // GET /api/User/All
