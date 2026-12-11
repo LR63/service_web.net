@@ -15,6 +15,7 @@ public class InventoryService
     {
         _context = context;
         _httpClient = httpClient;
+        _httpClient.BaseAddress = new Uri("https://csharp.nouvet.fr/");
     }
 
     public async Task<List<InventoryEntry>> BuyItemAsync(int userId, int itemId)
