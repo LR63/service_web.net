@@ -20,6 +20,12 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
             throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
     }
 
+    public async Task<List<UserPublic>> GetAllAsync()
+    {
+        return await context.Users.Select(u => new UserPublic(u)).ToListAsync();
+    }
+
+
     public async Task<AuthResponse> RegisterAsync(UserPass userPass)
     {
         var userfound = await context.Users.FirstOrDefaultAsync(u => userPass.Username.Equals(u.Username));
