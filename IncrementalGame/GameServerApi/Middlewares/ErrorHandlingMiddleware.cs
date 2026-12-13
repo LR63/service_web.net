@@ -16,12 +16,12 @@ public class ErrorHandlingMiddleware(RequestDelegate next)
         catch (GameException ex)
         {
             context.Response.StatusCode = ex.StatusCode;
-            await context.Response.WriteAsJsonAsync(new ErrorResponse (ex.Message, ex.Code));
+            await context.Response.WriteAsJsonAsync(new ErrorResponse(ex.Message, ex.Code));
         }
         catch (Exception)
         {
             context.Response.StatusCode = 500;
-            await context.Response.WriteAsJsonAsync(new ErrorResponse ("Internal Server Error", "INTERNAL_SERVER_ERROR"));
+            await context.Response.WriteAsJsonAsync(new ErrorResponse("Internal Server Error", "INTERNAL_SERVER_ERROR"));
             Console.WriteLine($"Unhandled exception: {context.Request.Method} {context.Request.Path}");
         }
     }

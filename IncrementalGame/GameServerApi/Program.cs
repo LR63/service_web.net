@@ -1,13 +1,13 @@
-using Scalar.AspNetCore;
-using GameServerApi.Models;
-using GameServerApi.Services;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
-using GameServerApi.services;
 using GameServerApi.Middlewares;
+using GameServerApi.Models;
+using GameServerApi.services;
+using GameServerApi.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 

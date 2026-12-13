@@ -14,10 +14,10 @@ public class GameService(BDDContext context)
         var cost = baseCost * Math.Pow(growthFactor, multiplier - 1);
         return (int)Math.Floor(cost);
     }
-    
+
     public async Task<Progression> GetProgressionAsync(int userId)
     {
-        var p = await context.Progressions.FirstOrDefaultAsync(p=>p.UserId.Equals(userId));
+        var p = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == p)
         {
             throw new GameException("No progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
@@ -25,15 +25,15 @@ public class GameService(BDDContext context)
 
         return p;
     }
-    
+
     public async Task<Progression> InitializeAsync(int userId)
     {
         if (null == await context.Users.FindAsync(userId))
         {
-            throw new GameException("User not found", "USER_NOT_FOUND",StatusCodes.Status404NotFound);
+            throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
         }
-        
-        var p = await context.Progressions.FirstOrDefaultAsync(p=>p.UserId.Equals(userId));
+
+        var p = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null != p)
         {
             throw new GameException("Progression exists", "PROGRESSION_EXISTS", StatusCodes.Status400BadRequest);
@@ -43,7 +43,7 @@ public class GameService(BDDContext context)
         context.Progressions.Add(p);
         try
         {
-            await context.SaveChangesAsync(); 
+            await context.SaveChangesAsync();
         }
         catch (Exception e)
         {
@@ -53,7 +53,7 @@ public class GameService(BDDContext context)
 
         return p;
     }
-    
+
     public async Task<Progression> ClickAsync(int userId)
     {
         var progression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId == userId);
@@ -66,23 +66,23 @@ public class GameService(BDDContext context)
         await context.SaveChangesAsync();
         return progression;
     }
-    
+
     public async Task<ResetCostResponse> GetRestCostAsync(int userId)
     {
         var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
         {
-            throw new GameException("User has no progression", "NO_PROGRESSION",StatusCodes.Status400BadRequest);
+            throw new GameException("User has no progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
         return new ResetCostResponse(GameService.CalculateResetCost(userProgression.Multiplier));
     }
-    
+
     public async Task<Progression> ResetAsync(int userId)
     {
         var userProgression = await context.Progressions.FirstOrDefaultAsync(p => p.UserId.Equals(userId));
         if (null == userProgression)
         {
-            throw new GameException("User has no progression", "NO_PROGRESSION",StatusCodes.Status400BadRequest);
+            throw new GameException("User has no progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
         var resetCost = GameService.CalculateResetCost(userProgression.Multiplier);
         if (userProgression.Count >= resetCost)
@@ -101,16 +101,16 @@ public class GameService(BDDContext context)
         }
         else
         {
-            throw new GameException("Not enough points to reset", "INSUFFICIENT_CLICKS",StatusCodes.Status400BadRequest);
+            throw new GameException("Not enough points to reset", "INSUFFICIENT_CLICKS", StatusCodes.Status400BadRequest);
         }
         return userProgression;
     }
-    
+
     public async Task<BestScoreResponse> GetBestScoreAsync()
     {
         if (!await context.Progressions.AnyAsync())
         {
-            throw new GameException("No progressions found", "NO_PROGRESSIONS",StatusCodes.Status404NotFound);
+            throw new GameException("No progressions found", "NO_PROGRESSIONS", StatusCodes.Status404NotFound);
         }
         var bestUser = await context.Progressions.OrderByDescending(p => p.BestScore).FirstAsync();
         var bestScore = bestUser.BestScore;

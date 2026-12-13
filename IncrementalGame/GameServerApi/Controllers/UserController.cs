@@ -1,13 +1,7 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using GameServerApi.Models;
-using GameServerApi.Services;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using SQLitePCL;
-using Microsoft.AspNetCore.Authorization;
 using GameServerApi.Models.DTO;
 using GameServerApi.services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GameServerApi.Controllers;
 
@@ -40,7 +34,7 @@ public class UserController(UserService _userService) : ControllerBase
     public async Task<ActionResult<UserPublic>> Register(UserPass upass)
     {
         var user = await _userService.RegisterAsync(upass);
-        return Ok(user); 
+        return Ok(user);
     }
 
     // POST /api/User/Login

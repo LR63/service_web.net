@@ -1,10 +1,10 @@
 namespace GameServerApi.Services;
 
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
 using GameServerApi.Models;
+using Microsoft.IdentityModel.Tokens;
 
 public class JwtService
 {
@@ -26,7 +26,7 @@ public class JwtService
 
         SymmetricSecurityKey key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtKey));
         SigningCredentials credentials = new SigningCredentials(
-            key, 
+            key,
             SecurityAlgorithms.HmacSha256
         );
 

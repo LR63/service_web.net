@@ -1,4 +1,5 @@
 namespace GameServerApi.Models.DTO;
+
 using System.ComponentModel.DataAnnotations;
 
 public record UserPass

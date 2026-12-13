@@ -1,11 +1,9 @@
-using GameServerApi.Models;
-using GameServerApi.Models.DTO;
-using GameServerApi.Services;
+using System.Security.Claims;
 using GameServerApi.Exceptions;
+using GameServerApi.Models;
+using GameServerApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 namespace GameServerApi.Controllers;
 

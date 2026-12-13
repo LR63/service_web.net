@@ -1,23 +1,23 @@
-using Microsoft.AspNetCore.Identity;
-using GameServerApi.Models;
-using GameServerApi.Services;
-using GameServerApi.Models.DTO;
 using GameServerApi.Exceptions;
+using GameServerApi.Models;
+using GameServerApi.Models.DTO;
+using GameServerApi.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameServerApi.services;
 
-public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtService _jwtService)
+public class UserService(BDDContext context, PasswordHasher<User> hasher, JwtService _jwtService)
 {
     public async Task<UserPublic> GetUserAsync(int id)
     {
-            var u = await context.Users.FindAsync(id);
+        var u = await context.Users.FindAsync(id);
 
-            if (null != u)
-            {
-                return new UserPublic(u);
-            }
-            throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
+        if (null != u)
+        {
+            return new UserPublic(u);
+        }
+        throw new GameException("User not found", "USER_NOT_FOUND", StatusCodes.Status404NotFound);
     }
 
     public async Task<List<UserPublic>> GetAllAsync()
@@ -30,7 +30,7 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
     {
         var userfound = await context.Users.FirstOrDefaultAsync(u => userPass.Username.Equals(u.Username));
 
-        if(null == userfound) 
+        if (null == userfound)
         {
             User user = new(userPass.Username);
 
@@ -41,7 +41,7 @@ public class UserService (BDDContext context, PasswordHasher<User> hasher, JwtSe
 
             try
             {
-                await context.SaveChangesAsync(); 
+                await context.SaveChangesAsync();
             }
             catch (Exception e)
             {

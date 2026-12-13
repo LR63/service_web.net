@@ -1,4 +1,5 @@
 namespace GameServerApi.Models.DTO;
+
 public record UserPublic(User User)
 {
     public int Id { get; } = User.Id;
