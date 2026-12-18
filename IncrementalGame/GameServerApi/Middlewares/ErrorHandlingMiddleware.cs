@@ -18,6 +18,7 @@ public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandling
         {
             context.Response.StatusCode = ex.StatusCode;
             await context.Response.WriteAsJsonAsync(new ErrorResponse(ex.Message, ex.Code));
+            _logger.LogWarning("Game Exception from {method} in path {path} with code {code} : {message}", [context.Request.Method, context.Request.Path, ex.Code, ex.Message]);
         }
         catch (Exception)
         {
