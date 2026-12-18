@@ -78,4 +78,39 @@ public class UserServiceTests
         var exception = await Assert.ThrowsAsync<GameException>(() => userService.LoginAsync(wrongPassword));
         Assert.Equal("INVALID_PASSWORD", exception.Code);
     }
+
+    [Fact]
+    public async Task RegisterAsync_ThrowsUsernameExists_WhenAlreadyExists()
+    {
+        // 1. ARRANGE
+
+        // Une base en mémoire, avec un nom unique : chaque test part d'une base vide.
+        var options = new DbContextOptionsBuilder<BDDContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+        using var context = new BDDContext(options);
+
+        var passwordHasher = new PasswordHasher<User>();
+
+        // JwtService n'est pas une interface : on utilise le vrai,
+        // avec une configuration simulée qui fournit la clé.
+        var configMock = new Mock<IConfiguration>();
+        configMock.Setup(c => c["JWTKey"]).Returns("UneCleSecreteTresLonguePourLesTests123456789");
+        var jwtService = new JwtService(configMock.Object);
+
+        var loggerMock = new Mock<ILogger<UserService>>();
+
+        var userService = new UserService(context, passwordHasher, jwtService, loggerMock.Object);
+
+        var userPass = new UserPass { Username = "TestUser", Password = "Password123!" };
+
+        var result = await userService.RegisterAsync(userPass);
+
+        // 2. ACT
+        var exception = await Assert.ThrowsAsync<GameException>(() => userService.RegisterAsync(userPass));
+        
+        // 3. ASSERT
+        
+        Assert.Equal("USERNAME_EXISTS", exception.Code);
+    }
 }
