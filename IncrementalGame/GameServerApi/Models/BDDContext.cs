@@ -5,7 +5,7 @@ public class BDDContext(DbContextOptions<BDDContext> options) : DbContext(option
 {
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        if (options.IsConfigured)
+        if (!options.IsConfigured)
         {
             options.UseSqlite("Data Source=BDD.db");
         }
