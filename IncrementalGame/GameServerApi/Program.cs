@@ -55,6 +55,8 @@ var app = builder.Build();
 
 app.Logger.LogInformation("Application is starting up...");
 
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 app.UseCors("AllowSpecificOrigin");
 
 app.UseMiddleware<ErrorHandlingMiddleware>();
