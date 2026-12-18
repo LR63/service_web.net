@@ -8,11 +8,14 @@ public class InventoryService
 {
     private readonly BDDContext _context;
     private readonly HttpClient _httpClient;
-    public InventoryService(BDDContext context, HttpClient httpClient)
+    private readonly ILogger<InventoryService> _logger;
+
+    public InventoryService(BDDContext context, HttpClient httpClient, ILogger<InventoryService> logger)
     {
         _context = context;
         _httpClient = httpClient;
         _httpClient.BaseAddress = new Uri("https://csharp.nouvet.fr/");
+        _logger = logger;
     }
 
     public async Task<List<InventoryEntry>> BuyItemAsync(int userId, int itemId)
@@ -41,7 +44,8 @@ public class InventoryService
             throw new GameException("Ptdrrr, t'es trop pauvre", "NOT_ENOUGH_MONEY", StatusCodes.Status400BadRequest);
         }
 
-        var inv_i = await _context.InventoryEntries.FirstOrDefaultAsync(inv_i => inv_i.UserId.Equals(userId) && inv_i.ItemId.Equals(itemId));
+        var inv_i = await _context.InventoryEntries.FirstOrDefaultAsync(inv_i =>
+            inv_i.UserId.Equals(userId) && inv_i.ItemId.Equals(itemId));
         if (inv_i != null && inv_i.Quantity + 1 > i.MaxQuantity)
         {
             throw new GameException("Inventory full", "INVENTORY_FULL", StatusCodes.Status400BadRequest);
@@ -63,6 +67,7 @@ public class InventoryService
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
 
+        _logger.LogInformation("User {User} successfully bought item {ItemId}", userId, itemId);
         return await _context.InventoryEntries.Where(inv => inv.UserId.Equals(userId)).ToListAsync();
     }
 
@@ -78,6 +83,7 @@ public class InventoryService
         {
             throw new GameException("Seed failed", "SEED_FAILED", StatusCodes.Status400BadRequest);
         }
+
         var list = await response.Content.ReadFromJsonAsync<List<Item>>();
         if (list == null) throw new GameException("Seed failed", "SEED_FAILED", StatusCodes.Status400BadRequest);
 
@@ -94,6 +100,7 @@ public class InventoryService
 
         await _context.SaveChangesAsync();
 
+        _logger.LogInformation("Inventory successfully seeded");
         return true;
     }
 

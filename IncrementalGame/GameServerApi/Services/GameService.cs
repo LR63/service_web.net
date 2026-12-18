@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameServerApi.Services;
 
-public class GameService(BDDContext context)
+public class GameService(BDDContext context, ILogger<GameService> logger)
 {
     private static int CalculateResetCost(int multiplier)
     {
@@ -48,9 +48,10 @@ public class GameService(BDDContext context)
         catch (Exception e)
         {
             Console.WriteLine(e.Message);
-            throw new GameException("Échec lors de l'initialisation", "INITIALIZATION_FAILED", StatusCodes.Status400BadRequest);
+            throw new GameException("Échec lors de l'initialisation", "INITIALIZATION_FAILED",
+                StatusCodes.Status400BadRequest);
         }
-
+        logger.LogInformation("Successfully initialized progression of user {UserId}", userId);
         return p;
     }
 
@@ -64,6 +65,7 @@ public class GameService(BDDContext context)
 
         progression.Count += (1 + progression.TotalClickValue) * progression.Multiplier;
         await context.SaveChangesAsync();
+        logger.LogDebug("User {User} clicked",userId);
         return progression;
     }
 
@@ -74,6 +76,7 @@ public class GameService(BDDContext context)
         {
             throw new GameException("User has no progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
+
         return new ResetCostResponse(GameService.CalculateResetCost(userProgression.Multiplier));
     }
 
@@ -84,6 +87,7 @@ public class GameService(BDDContext context)
         {
             throw new GameException("User has no progression", "NO_PROGRESSION", StatusCodes.Status400BadRequest);
         }
+
         var resetCost = GameService.CalculateResetCost(userProgression.Multiplier);
         if (userProgression.Count >= resetCost)
         {
@@ -91,18 +95,23 @@ public class GameService(BDDContext context)
             userProgression.Count = 0;
             userProgression.Multiplier += 1;
             userProgression.TotalClickValue = 0;
-            List<InventoryEntry> inventaire = await context.InventoryEntries.Where(i => i.UserId == userId).ToListAsync();
+            List<InventoryEntry> inventaire =
+                await context.InventoryEntries.Where(i => i.UserId == userId).ToListAsync();
             foreach (var item in inventaire)
             {
                 context.InventoryEntries.Remove(item);
                 await context.SaveChangesAsync();
             }
+
             await context.SaveChangesAsync();
         }
         else
         {
-            throw new GameException("Not enough points to reset", "INSUFFICIENT_CLICKS", StatusCodes.Status400BadRequest);
+            throw new GameException("Not enough points to reset", "INSUFFICIENT_CLICKS",
+                StatusCodes.Status400BadRequest);
         }
+        
+        logger.LogInformation("Progression of user {userId} successfully reset", userId);
         return userProgression;
     }
 
@@ -112,6 +121,7 @@ public class GameService(BDDContext context)
         {
             throw new GameException("No progressions found", "NO_PROGRESSIONS", StatusCodes.Status404NotFound);
         }
+
         var bestUser = await context.Progressions.OrderByDescending(p => p.BestScore).FirstAsync();
         var bestScore = bestUser.BestScore;
         return new BestScoreResponse(bestUser.UserId, bestScore);
