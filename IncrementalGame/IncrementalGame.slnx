@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="GameServerApi.Tests/GameServerApi.Tests.csproj" />
   <Project Path="GameServerApi/GameServerApi.csproj" />
 </Solution>
