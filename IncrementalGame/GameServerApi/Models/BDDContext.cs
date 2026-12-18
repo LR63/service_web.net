@@ -5,8 +5,11 @@ public class BDDContext(DbContextOptions<BDDContext> options) : DbContext(option
 {
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        // Connexion à la base SQLite
-        options.UseSqlite("Data Source=BDD.db");
+        if (options.IsConfigured)
+        {
+            options.UseSqlite("Data Source=BDD.db");
+        }
+        
     }
 
     public DbSet<User> Users { get; set; } = null!;
