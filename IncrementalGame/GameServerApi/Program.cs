@@ -53,6 +53,8 @@ builder.Services.AddScoped<InventoryService>();
 
 var app = builder.Build();
 
+app.Logger.LogInformation("Application is starting up...");
+
 app.UseCors("AllowSpecificOrigin");
 
 app.UseMiddleware<ErrorHandlingMiddleware>();
@@ -69,5 +71,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.Logger.LogInformation("Initialization complete");
 
 app.Run();
